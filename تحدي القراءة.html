@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>مخطط القراءة السنوي التفاعلي</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      font-family: 'Segoe UI', 'Tahoma', 'Helvetica Neue', 'Noto Naskh Arabic', 'Amiri', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .planner {
+      max-width: 1200px;
+      width: 100%;
+      background: white;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.2s;
+    }
+
+    @media print {
+      body { background: white; padding: 0; margin: 0; }
+      .planner { max-width: 100%; box-shadow: none; padding: 0.4in; border-radius: 0; }
+      button, .no-print, .toast-message, .instagram-link { display: none; }
+    }
+
+    :root {
+      --sage: #9cbb9a;
+      --sage-light: #e1f0df;
+      --gray-soft: #f4f7f9;
+      --gray-border: #dce5e9;
+      --soft-red: #b87a7a;
+      --dark-soft-red: #9b6b6b;
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      font-weight: 500;
+      color: #2f5d3a;
+      border-right: 5px solid var(--sage);
+      padding-right: 0.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--sage-light);
+      padding-bottom: 0.8rem;
+    }
+
+    .year-box {
+      background: var(--sage-light);
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-size: clamp(0.9rem, 4vw, 1.2rem);
+      font-weight: 500;
+      color: #2b5e2f;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .year-box span:first-child { font-weight: 400; color: #517a55; }
+    .year-input {
+      border: none;
+      background: transparent;
+      font-size: clamp(0.9rem, 4vw, 1.2rem);
+      font-weight: 500;
+      font-family: inherit;
+      color: #1f4623;
+      border-bottom: 1px dashed #9cbb9a;
+      width: clamp(80px, 20vw, 100px);
+      outline: none;
+      text-align: center;
+    }
+
+    .save-status {
+      font-size: 0.7rem;
+      color: #6f9e6b;
+      background: #ecf6ea;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .reading-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.7rem, 3vw, 0.85rem);
+      margin: 1.2rem 0 1rem 0;
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .reading-table th, .reading-table td {
+      border: 1px solid var(--gray-border);
+      padding: clamp(6px, 2vw, 12px) clamp(4px, 1.5vw, 8px);
+      vertical-align: middle;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .reading-table th { 
+      background-color: var(--gray-soft); 
+      font-weight: 600; 
+      color: #2c5530;
+      font-size: clamp(0.7rem, 3vw, 0.85rem);
+    }
+    
+    .week-col { 
+      background-color: #fafef7; 
+      font-weight: 600; 
+      color: #386a3e; 
+      width: auto;
+      min-width: 65px;
+    }
+    
+    .book-col { 
+      min-width: 160px;
+      text-align: right; 
+      background-color: #fefef7;
+    }
+    .book-col input {
+      width: 100%;
+      min-width: 120px;
+      border: 1px solid #d4e2d1;
+      padding: clamp(6px, 2vw, 8px) clamp(8px, 2vw, 12px);
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: clamp(0.75rem, 3vw, 0.85rem);
+      background: #fffdf7;
+      text-align: right;
+      transition: all 0.2s;
+    }
+    .book-col input:focus {
+      outline: none;
+      border-color: #9cbb9a;
+      box-shadow: 0 0 0 2px #9cbb9a40;
+    }
+
+    .day-check {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+      font-weight: 500;
+      color: #476b4b;
+      min-width: 40px;
+      gap: 4px;
+    }
+    .checkbox-custom {
+      width: clamp(16px, 4vw, 20px);
+      height: clamp(16px, 4vw, 20px);
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .add-week-btn {
+      margin: 10px 0 20px;
+      background: #ecf6ea;
+      border: 1px dashed #9cbb9a;
+      padding: clamp(6px, 2vw, 8px) clamp(16px, 4vw, 20px);
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: clamp(0.7rem, 3vw, 0.8rem);
+      color: #386a3e;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .add-week-btn:hover {
+      background: #d9e8d5;
+      border-color: #7cab77;
+    }
+
+    .counter-section {
+      margin: 1.5rem 0 1.2rem;
+      background: #fafef9;
+      border-radius: 24px;
+      padding: 1rem;
+      border: 1px solid var(--sage-light);
+    }
+    .counter-title {
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      font-weight: 700;
+      color: #386a3e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .counter-stats {
+      background: #9cbb9a30;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: clamp(0.8rem, 3vw, 0.9rem);
+    }
+    .circles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 10px;
+      direction: ltr;
+    }
+    @media (min-width: 768px) {
+      .circles-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+    .progress-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .circle-check {
+      width: clamp(32px, 8vw, 36px);
+      height: clamp(32px, 8vw, 36px);
+      border-radius: 50%;
+      border: 2px solid #9cbb9a;
+      background: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.75rem, 3vw, 0.85rem);
+      font-weight: bold;
+      color: #2d6a2f;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .circle-check:active {
+      transform: scale(0.95);
+    }
+    .circle-check:hover { transform: scale(1.05); background: #e8f3e5; }
+    input.circle-toggle { display: none; }
+    input.circle-toggle:checked + .circle-check {
+      background: #9cbb9a;
+      border-color: #5c8b58;
+      color: white;
+      box-shadow: 0 2px 8px rgba(108, 151, 101, 0.3);
+    }
+
+    .tips {
+      margin-top: 1.5rem;
+      background: var(--gray-soft);
+      border-radius: 24px;
+      padding: 1rem 1.2rem;
+      border-right: 5px solid var(--sage);
+    }
+    .tips h3 {
+      font-size: clamp(0.9rem, 4vw, 1rem);
+      font-weight: 700;
+      color: #2a5630;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: space-between;
+    }
+    .tip-card {
+      flex: 1;
+      min-width: 160px;
+      background: white;
+      border-radius: 20px;
+      padding: 8px 12px;
+      font-size: clamp(0.7rem, 3vw, 0.8rem);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.65rem;
+      color: #9cb29b;
+      margin-top: 1rem;
+      border-top: 1px solid #ddebe0;
+      padding-top: 0.8rem;
+    }
+
+    .reset-btn {
+      background: #f0e0e0;
+      border: 1px solid #d4b5b5;
+      padding: clamp(6px, 2vw, 8px) clamp(16px, 4vw, 20px);
+      border-radius: 40px;
+      font-size: clamp(0.7rem, 3vw, 0.8rem);
+      cursor: pointer;
+      color: #b87a7a;
+      margin-top: 15px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .reset-btn:active {
+      transform: scale(0.98);
+    }
+    .reset-btn:hover {
+      background: #e6d4d4;
+      border-color: #c49a9a;
+      color: #9b6b6b;
+    }
+
+    /* Instagram Link */
+    .instagram-link {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.2rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #e0e8e0;
+    }
+    .instagram-link a {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      text-decoration: none;
+    }
+    .instagram-link a:active {
+      transform: scale(0.95);
+    }
+    .instagram-link img {
+      width: clamp(40px, 10vw, 48px);
+      height: clamp(40px, 10vw, 48px);
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s;
+      object-fit: cover;
+    }
+    .instagram-link img:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: scale(1.02);
+    }
+
+    /* Toast / Popup الرسائل المنبثقة */
+    .toast-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #2f5d3a, #1e3a24);
+      color: white;
+      padding: clamp(14px, 5vw, 20px) clamp(20px, 8vw, 32px);
+      border-radius: 60px;
+      font-size: clamp(0.9rem, 4vw, 1.2rem);
+      font-weight: bold;
+      text-align: center;
+      z-index: 1000;
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      direction: rtl;
+      font-family: inherit;
+      max-width: 85%;
+      width: max-content;
+      border: 1px solid rgba(255,255,255,0.3);
+      backdrop-filter: blur(4px);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .toast-message.hide {
+      animation: popOut 0.2s ease forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes popOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    /* Modal التأكيد */
+    .confirm-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.2s ease;
+      padding: 16px;
+    }
+    .confirm-modal-content {
+      background: white;
+      border-radius: 28px;
+      padding: clamp(20px, 6vw, 28px) clamp(20px, 6vw, 32px);
+      max-width: 350px;
+      width: 90%;
+      text-align: center;
+      direction: rtl;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .confirm-modal-content p {
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      margin-bottom: 24px;
+      color: #2c5530;
+    }
+    .confirm-modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .confirm-modal-buttons button {
+      padding: clamp(8px, 3vw, 10px) clamp(20px, 6vw, 24px);
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+      font-size: clamp(0.85rem, 3.5vw, 0.9rem);
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .confirm-modal-buttons button:active {
+      transform: scale(0.97);
+    }
+    .confirm-confirm {
+      background: #b87a7a;
+      color: white;
+    }
+    .confirm-cancel {
+      background: #e0e0e0;
+      color: #555;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+      .planner { padding: 1rem; }
+      .reading-table th, .reading-table td { padding: 8px 4px; }
+      .book-col { min-width: 130px; }
+      .book-col input { min-width: 100px; padding: 6px 8px; }
+      .day-check { min-width: 35px; }
+      .header-area { flex-direction: column; align-items: flex-start; }
+      .save-status { align-self: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 8px; }
+      .planner { padding: 0.8rem; }
+      .week-col { min-width: 55px; }
+      .book-col { min-width: 110px; }
+      .day-check { min-width: 32px; }
+      .counter-title { flex-direction: column; align-items: flex-start; }
+      .tips-list { flex-direction: column; }
+      .tip-card { min-width: auto; }
+    }
+
+    @media (min-width: 1200px) {
+      .planner { padding: 2rem; }
+      .reading-table th, .reading-table td { padding: 14px 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="planner">
+  <div class="header-area">
+    <h1>📖 خطة القراءة السنوية</h1>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <div class="year-box">
+        <span>📅 السنة:</span>
+        <input type="text" class="year-input" id="yearInput" placeholder="مثلاً: 2026" value="2026">
+      </div>
+      <div class="save-status" id="saveStatus">💾 حفظ تلقائي</div>
+    </div>
+  </div>
+
+  <div class="goal-note" style="background:#ecf6ea; border-radius:24px; padding:6px 16px; margin-bottom:20px; display:inline-block; font-size:clamp(0.7rem,3vw,0.8rem);">
+    🎯 هدف اليومي: <i>50 صفحة/يوم</i> = إنجاز أسبوعي 🚀
+  </div>
+
+  <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+    <table class="reading-table">
+      <thead>
+            <tr><th># الأسبوع</th><th>📚 اسم الكتاب</th><th colspan="7">أيام الأسبوع (السبت → الجمعة) ✅</th>  </tr>
+        <tr style="background:#faf9f5"><th></th><th></th><th>سبت</th><th>أحد</th><th>إثنين</th><th>ثلاثاء</th><th>أربعاء</th><th>خميس</th><th>جمعة</th>  </tr>
+      </thead>
+      <tbody id="weeksBody"></tbody>
+     </table>
+  </div>
+
+  <button class="add-week-btn no-print" id="addWeekBtn">+ إضافة أسبوع جديد</button>
+
+  <div class="counter-section">
+    <div class="counter-title">
+      📘 عداد الكتب المقروءة 🎯
+      <span class="counter-stats" id="booksCounterStats">0 / 50 كتاب</span>
+    </div>
+    <div class="circles-grid" id="booksCounterGrid"></div>
+  </div>
+
+  <div class="tips">
+    <h3>🌟 نصائح ذهبية لرحلة قراءة ممتعة</h3>
+    <div class="tips-list">
+      <div class="tip-card"><strong>📖 ثبات المعدل</strong> اقرأ 50 صفحة يومياً لإنهاء كتاب أسبوعياً.</div>
+      <div class="tip-card"><strong>⚡ قاعدة الـ 50 صفحة</strong> إذا لم يعجبك الكتاب بعد أول 50 صفحة، اتركه فوراً.</div>
+      <div class="tip-card"><strong>🎭 التنوع الذكي</strong> اخلط بين الكتب الدسمة والروايات الخفيفة.</div>
+      <div class="tip-card"><strong>🎁 المكافأة</strong> كافئ نفسك عند إكمال كل كتاب.</div>
+    </div>
+    <button class="reset-btn no-print" id="resetAllBtn">🗑️ إعادة تعيين كل البيانات</button>
+  </div>
+
+  <footer>📍 مخطط قراءة سنوي | حفظ تلقائي | حقق أهدافك</footer>
+
+  <div class="instagram-link no-print">
+    <a href="https://www.instagram.com/hamzah_books?igsh=aXRyb2RhOWN5M25r" target="_blank" rel="noopener noreferrer">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRN1okxsEWFW0RruZfQxDTrwsWDu5mpkPksQV2EC_l_PQ&s=10" alt="Instagram">
+    </a>
+  </div>
+</div>
+
+<script>
+  // ========== إظهار الرسائل المنبثقة ==========
+  let activeToast = null;
+  let lastShownWeekCompletion = new Set();
+  let lastShownBookCompletion = new Set();
+  let fiftyGoalAchieved = false;
+
+  function showToast(message, isSpecial = false) {
+    if (activeToast) {
+      activeToast.classList.add('hide');
+      setTimeout(() => { if(activeToast) activeToast.remove(); }, 200);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    activeToast = toast;
+    const duration = isSpecial ? 4000 : 2800;
+    setTimeout(() => {
+      if (toast && toast.parentNode) {
+        toast.classList.add('hide');
+        setTimeout(() => { if(toast && toast.parentNode) toast.remove(); if(activeToast === toast) activeToast = null; }, 200);
+      }
+    }, duration);
+  }
+
+  function checkWeekCompletion(weekRow, weekIndex) {
+    const dailyChecks = weekRow.querySelectorAll('.checkbox-custom');
+    const allChecked = Array.from(dailyChecks).every(chk => chk.checked);
+    if (allChecked && !lastShownWeekCompletion.has(weekIndex)) {
+      lastShownWeekCompletion.add(weekIndex);
+      showToast(`🎉 مبروك! أكملت الأسبوع ${weekIndex} كاملاً! استمر بهذا الحماس 🔥`);
+    }
+  }
+
+  function updateBooksCounterAndCelebrate() {
+    const allCircles = document.querySelectorAll('.circle-toggle');
+    let checkedCount = 0;
+    const newlyChecked = [];
+    allCircles.forEach((cb, idx) => {
+      if (cb.checked) {
+        checkedCount++;
+        if (!lastShownBookCompletion.has(idx)) {
+          newlyChecked.push(idx);
+          lastShownBookCompletion.add(idx);
+        }
+      }
+    });
+    
+    newlyChecked.forEach(bookIndex => {
+      const bookNumber = bookIndex + 1;
+      showToast(`📚 رائع! أكملت الكتاب رقم ${bookNumber}! ✨ استمر في رحلتك القرائية 🎯`);
+    });
+    
+    const statsSpan = document.getElementById('booksCounterStats');
+    if (statsSpan) statsSpan.innerText = `${checkedCount} / 50 كتاب`;
+    
+    if (checkedCount === 50 && !fiftyGoalAchieved) {
+      fiftyGoalAchieved = true;
+      showToast(`🏆 إنجاز تاريخي! 🏆 أكملت 50 كتاباً! أنت ملهم حقاً 🌟🎉`, true);
+    }
+  }
+
+  // ========== التخزين المحلي ==========
+  const STORAGE_KEY = 'yearlyReadingPlanner';
+  
+  function saveAllData() {
+    const yearValue = document.getElementById('yearInput').value;
+    const booksCompleted = [];
+    document.querySelectorAll('.circle-toggle').forEach((cb, idx) => {
+      if (cb.checked) booksCompleted.push(idx);
+    });
+    
+    const weeks = [];
+    document.querySelectorAll('#weeksBody tr').forEach((row, idx) => {
+      const bookInput = row.querySelector('.book-col input');
+      const dailyChecks = row.querySelectorAll('.checkbox-custom');
+      const dailyStatus = Array.from(dailyChecks).map(ch => ch.checked);
+      weeks.push({
+        bookName: bookInput ? bookInput.value : '',
+        dailyProgress: dailyStatus
+      });
+    });
+    
+    const data = { year: yearValue, weeks, booksCompleted };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    
+    const statusDiv = document.getElementById('saveStatus');
+    statusDiv.innerHTML = '✓ تم الحفظ';
+    setTimeout(() => { statusDiv.innerHTML = '💾 حفظ تلقائي'; }, 1500);
+  }
+  
+  function loadAllData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return false;
+    try {
+      const data = JSON.parse(saved);
+      document.getElementById('yearInput').value = data.year || '2026';
+      if (data.weeks && data.weeks.length > 0) rebuildWeeksFromData(data.weeks);
+      if (data.booksCompleted && data.booksCompleted.length > 0) {
+        document.querySelectorAll('.circle-toggle').forEach((cb, idx) => {
+          cb.checked = data.booksCompleted.includes(idx);
+          if (cb.checked) lastShownBookCompletion.add(idx);
+        });
+      }
+      updateBooksCounterAndCelebrate();
+      return true;
+    } catch(e) { return false; }
+  }
+  
+  function rebuildWeeksFromData(weeks) {
+    const tbody = document.getElementById('weeksBody');
+    tbody.innerHTML = '';
+    weeks.forEach((week, idx) => {
+      addWeekRow(week.bookName, week.dailyProgress);
+    });
+    if (weeks.length === 0) addWeekRow('', Array(7).fill(false));
+  }
+  
+  function addWeekRow(bookName = '', dailyProgress = Array(7).fill(false)) {
+    const tbody = document.getElementById('weeksBody');
+    const row = document.createElement('tr');
+    const weekIndex = tbody.children.length + 1;
+    
+    const weekCell = document.createElement('td');
+    weekCell.className = 'week-col';
+    weekCell.innerText = `الأسبوع ${weekIndex}`;
+    row.appendChild(weekCell);
+    
+    const bookCell = document.createElement('td');
+    bookCell.className = 'book-col';
+    const bookInput = document.createElement('input');
+    bookInput.type = 'text';
+    bookInput.placeholder = `اسم الكتاب ${weekIndex}`;
+    bookInput.value = bookName;
+    bookInput.addEventListener('input', () => { saveAllData(); });
+    bookCell.appendChild(bookInput);
+    row.appendChild(bookCell);
+    
+    const dayNames = ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
+    for (let d = 0; d < 7; d++) {
+      const dayCell = document.createElement('td');
+      const dayDiv = document.createElement('div');
+      dayDiv.className = 'day-check';
+      const daySpan = document.createElement('span');
+      daySpan.innerText = dayNames[d];
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.className = 'checkbox-custom';
+      chk.checked = dailyProgress[d] || false;
+      chk.addEventListener('change', () => {
+        saveAllData();
+        checkWeekCompletion(row, weekIndex);
+      });
+      dayDiv.appendChild(daySpan);
+      dayDiv.appendChild(chk);
+      dayCell.appendChild(dayDiv);
+      row.appendChild(dayCell);
+    }
+    tbody.appendChild(row);
+  }
+  
+  function buildCircles() {
+    const container = document.getElementById('booksCounterGrid');
+    container.innerHTML = '';
+    for (let i = 1; i <= 50; i++) {
+      const dotWrapper = document.createElement('div');
+      dotWrapper.className = 'progress-dot';
+      const radioId = `book_${i}`;
+      const hiddenCheck = document.createElement('input');
+      hiddenCheck.type = 'checkbox';
+      hiddenCheck.id = radioId;
+      hiddenCheck.className = 'circle-toggle';
+      hiddenCheck.addEventListener('change', () => {
+        saveAllData();
+        updateBooksCounterAndCelebrate();
+      });
+      const labelCircle = document.createElement('label');
+      labelCircle.htmlFor = radioId;
+      labelCircle.className = 'circle-check';
+      labelCircle.innerText = i;
+      dotWrapper.appendChild(hiddenCheck);
+      dotWrapper.appendChild(labelCircle);
+      container.appendChild(dotWrapper);
+    }
+  }
+  
+  // ========== دالة إعادة التعيين المحسنة ==========
+  function resetAllData() {
+    const modal = document.createElement('div');
+    modal.className = 'confirm-modal';
+    modal.innerHTML = `
+      <div class="confirm-modal-content">
+        <p>⚠️ هل أنت متأكد؟<br>سيتم مسح جميع البيانات نهائياً ولا يمكن استرجاعها.</p>
+        <div class="confirm-modal-buttons">
+          <button class="confirm-cancel" id="confirmCancel">إلغاء</button>
+          <button class="confirm-confirm" id="confirmOk">نعم، مسح الكل</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    
+    const cancelBtn = modal.querySelector('#confirmCancel');
+    const confirmBtn = modal.querySelector('#confirmOk');
+    
+    const closeModal = () => {
+      modal.remove();
+    };
+    
+    cancelBtn.addEventListener('click', closeModal);
+    
+    confirmBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      lastShownWeekCompletion.clear();
+      lastShownBookCompletion.clear();
+      fiftyGoalAchieved = false;
+      
+      const tbody = document.getElementById('weeksBody');
+      tbody.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        addWeekRow('', Array(7).fill(false));
+      }
+      
+      document.querySelectorAll('.circle-toggle').forEach(cb => {
+        cb.checked = false;
+      });
+      
+      document.getElementById('yearInput').value = '2026';
+      saveAllData();
+      updateBooksCounterAndCelebrate();
+      closeModal();
+      showToast('✨ تم مسح جميع البيانات بنجاح! يمكنك البدء من جديد ✨');
+    });
+  }
+  
+  document.getElementById('addWeekBtn').addEventListener('click', () => {
+    addWeekRow('', Array(7).fill(false));
+    saveAllData();
+  });
+  
+  document.getElementById('resetAllBtn').addEventListener('click', resetAllData);
+  document.getElementById('yearInput').addEventListener('input', () => { saveAllData(); });
+  
+  function init() {
+    buildCircles();
+    const saved = loadAllData();
+    if (!saved) {
+      for (let i = 0; i < 4; i++) addWeekRow('', Array(7).fill(false));
+      saveAllData();
+    }
+    updateBooksCounterAndCelebrate();
+  }
+  
+  init();
+</script>
+</body>
+</html>
